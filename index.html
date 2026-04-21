@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Overport</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🔌 Overport</h1>
+    <input type="text" id="searchInput" placeholder="Buscar puerto o proceso (ej. 8080 o node)...">
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Fav</th>
+          <th>Puerto</th>
+          <th>Proceso</th>
+          <th>PID</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="portsTableBody">
+        </tbody>
+    </table>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
