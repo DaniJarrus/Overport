@@ -31,7 +31,7 @@ Optimizado para exprimir al máximo los procesadores modernos tanto en entornos 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows11&logoColor=white)
 
 ---
 
@@ -45,8 +45,8 @@ Como esto es una app nativa, no necesitas instalar Node, Rust ni hacer cosas rar
 3. Ábrelo (quizás tengas que hacer *Clic derecho -> Abrir* la primera vez por las políticas de Apple para apps no firmadas por la App Store).
 
 ### 🪟 Para Windows
-1. Descarga el instalador **`Overport-setup.exe`** (recomendado) o el archivo portátil.
-2. Ejecútalo e instálalo como cualquier otro programa.
+1. Descarga el ejecutable portable **`Overport-portable.exe`** (recomendado) o el archivo de instalación.
+2. Ejecútalo o instálalo como cualquier otro programa.
 3. Al abrirlo, Windows te pedirá permisos de Administrador (UAC). Acéptalos.
 
 ---
