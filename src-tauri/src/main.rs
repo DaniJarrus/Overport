@@ -3,7 +3,10 @@
 mod backend;
 mod favorites;
 
-use std::process::{Command, Stdio};
+use std::process::Command;
+#[cfg(target_os = "macos")]
+use std::process::Stdio;
+#[cfg(target_os = "macos")]
 use std::io::Write;
 use tauri::State;
 

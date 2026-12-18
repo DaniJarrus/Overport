@@ -1,5 +1,8 @@
 use serde::Serialize;
-use std::process::{Command, Stdio};
+use std::process::Command;
+#[cfg(target_os = "macos")]
+use std::process::Stdio;
+#[cfg(target_os = "macos")]
 use std::io::Write;
 
 #[derive(Debug, Clone, Serialize)]
@@ -53,6 +56,7 @@ pub fn get_listening_ports(password: &str) -> Vec<PortProcess> {
 #[cfg(target_os = "windows")]
 pub fn get_listening_ports(_password: &str) -> Vec<PortProcess> {
     use sysinfo::System;
+    use std::os::windows::process::CommandExt;
 
     let mut active_ports = Vec::new();
     let mut sys = System::new_all();
@@ -84,7 +88,7 @@ pub fn get_listening_ports(_password: &str) -> Vec<PortProcess> {
                         // Obtener nombre del proceso usando sysinfo
                         let mut name = "Desconocido".to_string();
                         if let Some(process) = sys.process(sysinfo::Pid::from_u32(pid)) {
-                            name = process.name().to_string_lossy().into_owned();
+                            name = process.name().to_string();
                         } else if pid == 0 {
                             name = "System Idle Process".to_string();
                         } else if pid == 4 {
