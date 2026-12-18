@@ -7,12 +7,15 @@ use std::process::{Command, Stdio};
 use std::io::Write;
 use tauri::State;
 
-// Aquí guardaremos la contraseña mientras la app esté abierta
+// Aquí guardaremos la contraseña mientras la app esté abierta (solo útil en macOS)
 struct AppState {
     password: String,
 }
 
-// 1. Mostrar la ventana nativa de macOS
+// ==========================================
+// SECCIÓN MACOS
+// ==========================================
+#[cfg(target_os = "macos")]
 fn get_mac_password(prompt: &str) -> Option<String> {
     let script = format!(
         r#"
@@ -26,14 +29,14 @@ fn get_mac_password(prompt: &str) -> Option<String> {
     );
 
     let output = Command::new("osascript").arg("-e").arg(script).output().ok()?;
-    if !output.status.success() { return None; } // Si el usuario pulsa Cancelar
+    if !output.status.success() { return None; } 
     Some(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
-// 2. Comprobar que la contraseña funciona
+#[cfg(target_os = "macos")]
 fn check_password(pass: &str) -> bool {
     let mut child = Command::new("sudo")
-        .args(["-k", "-S", "true"]) // -k fuerza a pedir clave, -S la lee, true es un comando vacío
+        .args(["-k", "-S", "true"]) 
         .stdin(Stdio::piped())
         .stderr(Stdio::piped())
         .stdout(Stdio::null())
@@ -47,13 +50,13 @@ fn check_password(pass: &str) -> bool {
     output.status.success()
 }
 
-// 3. Bucle hasta que ponga la clave correcta
+#[cfg(target_os = "macos")]
 fn authenticate() -> String {
     let mut msg = "Para tener acceso a todos los puertos, introduce tu contraseña del Mac:";
     loop {
         let pass = match get_mac_password(msg) {
             Some(p) => p,
-            None => std::process::exit(0), // Cierra la app si cancelas
+            None => std::process::exit(0), 
         };
         
         if check_password(&pass) {
@@ -61,6 +64,21 @@ fn authenticate() -> String {
         }
         msg = "❌ Contraseña incorrecta. Inténtalo de nuevo:";
     }
+}
+
+// ==========================================
+// SECCIÓN WINDOWS
+// ==========================================
+#[cfg(target_os = "windows")]
+fn authenticate() -> String {
+    // En Windows la app debe lanzarse como administrador (UAC).
+    // No necesitamos pedir contraseña manualmente.
+    String::new()
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn authenticate() -> String {
+    String::new()
 }
 
 // --- COMANDOS TAURI ---
@@ -82,6 +100,8 @@ fn toggle_favorite(port: u16) {
     favs.toggle(port);
 }
 
+// Lógica de Kill Process para macOS
+#[cfg(target_os = "macos")]
 #[tauri::command]
 fn kill_process(pid: String, state: State<AppState>) -> Result<String, String> {
     let mut child = Command::new("sudo")
@@ -101,12 +121,36 @@ fn kill_process(pid: String, state: State<AppState>) -> Result<String, String> {
     else { Err(String::from_utf8_lossy(&output.stderr).to_string()) }
 }
 
+// Lógica de Kill Process para Windows
+#[cfg(target_os = "windows")]
+#[tauri::command]
+fn kill_process(pid: String, _state: State<AppState>) -> Result<String, String> {
+    use std::os::windows::process::CommandExt;
+    
+    // taskkill /F (force) /PID <pid>
+    let output = Command::new("taskkill")
+        .args(["/F", "/PID", &pid])
+        .creation_flags(0x08000000) // CREATE_NO_WINDOW
+        .output()
+        .map_err(|e| e.to_string())?;
+
+    if output.status.success() { 
+        Ok(format!("Proceso {} eliminado", pid)) 
+    } else { 
+        Err(String::from_utf8_lossy(&output.stderr).to_string()) 
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[tauri::command]
+fn kill_process(_pid: String, _state: State<AppState>) -> Result<String, String> {
+    Err("Sistema operativo no soportado".to_string())
+}
+
 fn main() {
-    // ¡Pedimos la clave ANTES de arrancar la interfaz gráfica!
     let valid_password = authenticate();
 
     tauri::Builder::default()
-        // Guardamos la clave en el estado de Tauri para usarla luego
         .manage(AppState { password: valid_password })
         .invoke_handler(tauri::generate_handler![get_ports, toggle_favorite, kill_process])
         .run(tauri::generate_context!())
