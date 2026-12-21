@@ -35,28 +35,51 @@ Optimizado para exprimir al máximo los procesadores modernos tanto en entornos 
 
 ---
 
+## 📥 Descarga
+
+[![GitHub Release](https://img.shields.io/github/v/release/DaniJarrus/Overport?label=Última%20versión)](https://github.com/DaniJarrus/Overport/releases/latest)
+
+Entra en **[Releases](https://github.com/DaniJarrus/Overport/releases/latest)** y descarga el archivo que corresponda a tu sistema:
+
+| Sistema | Archivo |
+|---------|---------|
+| macOS (Apple Silicon M1/M2/M3/M4) | `Overport_0.1.0_aarch64.dmg` |
+| Windows 64 bits (instalador) | `Overport_0.1.0_x64_en-US.msi` |
+| Windows 64 bits (instalador alternativo) | `Overport_0.1.0_x64-setup.exe` |
+| Windows 64 bits (sin instalar) | `Overport-portable.exe` |
+
+> El repo debe ser **público** (o tener acceso al mismo) para poder descargar sin iniciar sesión en GitHub. Los nombres de archivo pueden cambiar ligeramente en versiones futuras; mira siempre la tabla de la release.
+
+---
+
 ## 🚀 Instalación y Uso (Para Compañeros de Oficina)
 
 Como esto es una app nativa, no necesitas instalar Node, Rust ni hacer cosas raras en la terminal.
 
-### 🍎 Para macOS
-1. Descarga el archivo **`Overport.app`**.
-2. Arrástralo a tu carpeta de **Aplicaciones** (`/Applications`).
-3. Ábrelo (quizás tengas que hacer *Clic derecho -> Abrir* la primera vez por las políticas de Apple para apps no firmadas por la App Store).
+### 🍎 Para macOS (Apple Silicon)
+
+1. Descarga **`Overport_0.1.0_aarch64.dmg`** desde [Releases](https://github.com/DaniJarrus/Overport/releases/latest).
+2. Abre el `.dmg` y arrastra **Overport** a **Aplicaciones** (`/Applications`).
+3. Abre la app (quizás tengas que hacer *Clic derecho → Abrir* la primera vez: apps no firmadas por la App Store).
+
+> **Mac con procesador Intel:** en la release actual solo hay build para Apple Silicon. Si necesitas Intel, abre un issue en el repo.
 
 ### 🪟 Para Windows
-1. Descarga el ejecutable portable **`Overport-portable.exe`** (recomendado) o el archivo de instalación.
-2. Ejecútalo o instálalo como cualquier otro programa.
-3. Al abrirlo, Windows te pedirá permisos de Administrador (UAC). Acéptalos.
+
+1. Descarga desde [Releases](https://github.com/DaniJarrus/Overport/releases/latest):
+   - **`Overport_0.1.0_x64_en-US.msi`** — instalador recomendado en oficina.
+   - O **`Overport_0.1.0_x64-setup.exe`** / **`Overport-portable.exe`** si prefieres el asistente `.exe` o ejecutar sin instalar.
+2. Instala o ejecuta el portable como cualquier otro programa.
+3. Al abrirlo, Windows pedirá permisos de **Administrador (UAC)**. Acéptalos.
 
 ---
 
 ## 🔐 ¿Por qué me pide permisos de Administrador o la huella (Touch ID)?
 
-No te asustes, no te estoy hackeando. Tanto macOS como Windows tienen una seguridad estricta y ocultan los procesos del sistema o de otros usuarios (como bases de datos locales). Para que Overport pueda ver *todos* los puertos (usando `lsof` en Mac o `netstat` en Windows) y, lo más importante, **tenga permiso para cerrarlos**, necesita elevar sus privilegios al arrancar:
+No te asustes, no te estoy hackeando. Tanto macOS como Windows tienen una seguridad estricta y ocultan los procesos del sistema o de otros usuarios (como bases de datos locales). Para que Overport pueda ver *todos* los puertos (usando `lsof` en Mac o `netstat` en Windows) y, lo más importante, **tenga permiso para cerrarlos**, necesita privilegios elevados:
 
-* **En macOS:** Se auto-eleva a `root` de forma nativa pidiéndote la contraseña o Touch ID.
-* **En Windows:** Declara en su *manifest* la necesidad de abrirse como Administrador (provocando el salto del UAC).
+* **En macOS:** Al arrancar te pide la contraseña de tu usuario (el diálogo del sistema puede ofrecer Touch ID). La app usa `sudo` para listar y cerrar procesos; no hace falta abrirla “como root” manualmente.
+* **En Windows:** El ejecutable declara en su *manifest* que debe abrirse como Administrador (salto del UAC).
 
 ---
 
