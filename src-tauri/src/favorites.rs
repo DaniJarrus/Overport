@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
-use std::{env, fs, path::PathBuf};
+use std::{fs, path::PathBuf};
 
 #[derive(Serialize, Deserialize, Default)]
 pub struct Favorites {
@@ -9,10 +9,12 @@ pub struct Favorites {
 
 impl Favorites {
     fn get_file_path() -> PathBuf {
-        // Ahora guardamos los favoritos en la carpeta compartida para que 
-        // funcione igual seamos el usuario normal o root
-        let mut path = PathBuf::from("/Users/Shared");
-        path.push(".port_master_favs.json");
+        // Usamos dirs::data_local_dir() que resuelve a:
+        // - macOS: ~/Library/Application Support
+        // - Windows: ~\AppData\Local
+        // - Linux: ~/.local/share
+        let mut path = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
+        path.push("port_master_favs.json");
         path
     }
 
